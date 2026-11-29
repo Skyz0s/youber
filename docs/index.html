@@ -1,14 +1,15 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Youber</title>
+  <title>Youtoker · Youber</title>
   <style>
     body { font-family: system-ui, -apple-system, Segoe UI, Arial, sans-serif;
            max-width: 720px; margin: 3rem auto; padding: 0 1.25rem; line-height: 1.6;
            color: #1b1b1b; background: #fafafa; }
     h1 { font-size: 1.9rem; margin-bottom: .2rem; }
+    h2 { font-size: 1.15rem; margin-top: 1.8rem; }
     .muted { color: #666; }
     a { color: #0b57d0; }
     nav a { margin-right: 1rem; }
@@ -16,28 +17,54 @@
   </style>
 </head>
 <body>
-  <h1>Youber</h1>
-  <p class="muted">Herramienta personal de automatización y publicación de contenido propio.</p>
+  <h1>Youtoker</h1>
+  <p class="muted">Desktop tool to publish your own videos to TikTok and YouTube.</p>
 
   <p>
-    Youber es un proyecto educativo y de uso personal: investiga canales públicos,
-    edita audio y vídeo con FFmpeg y publica <strong>contenido propio</strong> en la
-    cuenta de YouTube de su autor mediante la YouTube Data API v3.
+    <strong>Youtoker</strong> is a personal, open-source desktop application. It runs on the
+    user's own computer and publishes <strong>content the user owns</strong> to their own TikTok
+    account through TikTok's official Content Posting API, and to their own YouTube channel
+    through the YouTube Data API v3 (that part is called <em>Youber</em>).
   </p>
 
   <p>
-    No es un servicio público: se ejecuta en el equipo del autor, con sus propias
-    credenciales. No recopila datos de terceros.
+    There is no hosted service and no backend: the developer operates no server and receives no
+    data. Authorisation tokens stay in a local file on the user's machine.
   </p>
+
+  <h2>What the app does</h2>
+  <ul>
+    <li>Authorises with TikTok via the official OAuth flow (scopes <code>user.info.basic</code>,
+        <code>video.upload</code>, and <code>video.publish</code> for direct posting).</li>
+    <li>Uploads video files the user selects — as a draft in the TikTok inbox, or as a direct post
+        when the app is approved for Direct Post.</li>
+    <li>Reports the processing status of each upload.</li>
+  </ul>
+
+  <h2>What it does not do</h2>
+  <ul>
+    <li>No scraping of other people's data, no automated engagement.</li>
+    <li>No manipulation of metrics, no evasion of TikTok's systems or limits.</li>
+    <li>No advertising, no analytics, no tracking, no data sharing.</li>
+  </ul>
 
   <nav>
-    <a href="privacy.html">Política de privacidad</a>
-    <a href="terms.html">Condiciones del servicio</a>
-    <a href="https://github.com/Skyz0s/youber">Código fuente</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms of Service</a>
+    <a href="https://github.com/Skyz0s/youber">Source code</a>
   </nav>
 
+  <h2>Español</h2>
+  <p>
+    <strong>Youtoker</strong> es una aplicación de escritorio personal y de código abierto que
+    publica <strong>contenido propio</strong> en la cuenta de TikTok del usuario mediante la API
+    oficial (Content Posting API), y en su canal de YouTube mediante la YouTube Data API v3 (esa
+    parte se llama <em>Youber</em>). No hay servicio alojado ni servidor: el autor no recibe datos
+    y los tokens se guardan en un fichero local del equipo del usuario.
+  </p>
+
   <footer>
-    Contacto: <a href="mailto:carlos.ferrer@gmail.com">carlos.ferrer@gmail.com</a>
+    Contact: <a href="mailto:carlos.ferrer@gmail.com">carlos.ferrer@gmail.com</a>
   </footer>
 </body>
 </html>

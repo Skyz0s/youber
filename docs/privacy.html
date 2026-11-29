@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Política de privacidad · Youber</title>
+  <title>Privacy Policy · Youtoker</title>
   <style>
     body { font-family: system-ui, -apple-system, Segoe UI, Arial, sans-serif;
            max-width: 720px; margin: 3rem auto; padding: 0 1.25rem; line-height: 1.6;
@@ -11,50 +11,216 @@
     h1 { font-size: 1.7rem; }
     h2 { font-size: 1.15rem; margin-top: 1.8rem; }
     a { color: #0b57d0; }
+    .muted { color: #666; }
+    hr { border: 0; border-top: 1px solid #ddd; margin: 2.5rem 0; }
     footer { margin-top: 3rem; font-size: .9rem; color: #666; }
   </style>
 </head>
 <body>
-  <h1>Política de privacidad</h1>
-  <p class="muted">Última actualización: 17 de octubre de 2026.</p>
+  <h1>Privacy Policy</h1>
+  <p class="muted">App: <strong>Youtoker</strong> · Last updated: 29 November 2026 · <a href="#es">Versión en español</a></p>
 
-  <h2>Qué es Youber</h2>
+  <h2>1. Who this applies to</h2>
   <p>
-    Youber es una herramienta personal que se ejecuta en el ordenador de su autor.
-    No es un servicio alojado ni una plataforma multiusuario.
+    This policy covers <strong>Youtoker</strong>, a desktop application that publishes the user's
+    own videos to TikTok through TikTok's official APIs. It also covers the
+    <em>Youber</em> tooling for YouTube, published in the same open-source repository.
   </p>
 
-  <h2>Qué datos trata</h2>
+  <h2>2. Architecture: your data stays on your computer</h2>
+  <p>
+    Youtoker runs <strong>entirely on the user's own device</strong>. The developer operates
+    <strong>no server</strong> and receives no data from the application: there is no telemetry,
+    no analytics, no crash reporting, no accounts, no cloud storage.
+  </p>
+
+  <h2>3. What the app accesses, and why</h2>
   <ul>
-    <li>Los tokens OAuth de Google se guardan <strong>solo en el equipo local</strong>
-        del usuario (<code>~/.youber/credentials/</code>) y no se envían a ningún
-        servidor propio.</li>
-    <li>Los datos públicos que se consultan (canales, vídeos, listas) se procesan
-        localmente y no se comparten con terceros.</li>
-    <li>No se recopilan datos personales de terceros, ni se usan cookies de
-        seguimiento, ni analítica.</li>
+    <li>
+      <strong>TikTok authorisation tokens</strong> (access token, refresh token, open ID), obtained
+      through TikTok's official OAuth flow. Used only to call the API on the user's behalf and to
+      refresh access without asking again.
+    </li>
+    <li>
+      <strong>Basic profile information</strong> (TikTok scope <code>user.info.basic</code>:
+      open ID, display name, avatar URL). Displayed locally so the user can confirm which account
+      is connected.
+    </li>
+    <li>
+      <strong>Video files and their metadata</strong> (title, caption, privacy setting) that the
+      user explicitly selects for upload. These are sent only to TikTok, only when the user runs
+      the upload command.
+    </li>
+    <li>
+      <strong>Upload identifiers</strong> (publish ID, upload URL, processing status), stored
+      locally to report the result of an upload.
+    </li>
+    <li>
+      For the YouTube tooling: <strong>Google OAuth tokens</strong> with the
+      <code>youtube.upload</code> scope, handled exactly the same way.
+    </li>
+  </ul>
+  <p>No other personal data is collected. No data about third parties is collected.</p>
+
+  <h2>4. Where data is stored</h2>
+  <p>
+    Tokens and upload records are stored as plain JSON files inside the user's own user profile
+    (for example <code>~/.youber/credentials/tiktok_token.json</code>). The user can inspect
+    and delete them at any time.
+  </p>
+
+  <h2>5. Sharing with third parties</h2>
+  <p>
+    No data is shared, sold or transferred to any third party. The only outbound traffic goes to
+    the official TikTok and Google APIs, strictly for the actions the user requests. There is no
+    advertising, profiling or tracking of any kind.
+  </p>
+
+  <h2>6. Retention</h2>
+  <p>
+    Data is retained locally until the user deletes the credential files or revokes access.
+    The developer holds no copy, because the developer receives no data.
+  </p>
+
+  <h2>7. Your rights and how to delete data</h2>
+  <ul>
+    <li>
+      <strong>Revoke TikTok access:</strong> TikTok app → <em>Profile → Settings and privacy →
+      Security → Manage app permissions</em>, and remove Youtoker.
+    </li>
+    <li>
+      <strong>Revoke Google access</strong> (YouTube tooling):
+      <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.
+    </li>
+    <li><strong>Delete local data:</strong> remove the files in <code>~/.youber/credentials/</code>.</li>
+    <li>
+      <strong>Deletion request:</strong> write to the contact address below and any local
+      configuration associated with the app will be described/removed.
+    </li>
   </ul>
 
-  <h2>Qué se envía a Google</h2>
+  <h2>8. Children</h2>
   <p>
-    Solo las llamadas necesarias a las API de Google que el usuario autoriza
-    expresamente: subida de vídeo, miniatura, subtítulos y consulta de sus propios
-    recursos. Nada más.
+    The app is a developer tool intended for adults (18+) who own a TikTok account and the rights
+    to the content they publish. It is not directed at children.
   </p>
 
-  <h2>Compartición con terceros</h2>
-  <p>No se comparte información con terceros. No hay publicidad ni venta de datos.</p>
-
-  <h2>Revocar el acceso</h2>
+  <h2>9. Security</h2>
   <p>
-    El acceso puede revocarse en cualquier momento desde
-    <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>
-    o borrando los ficheros de <code>~/.youber/credentials/</code>.
+    Credentials are stored locally with the operating system's file permissions. The user should
+    keep the machine protected and never share the credential files. If a token is exposed, revoke
+    access as described above.
   </p>
 
-  <h2>Contacto</h2>
+  <h2>10. Changes to this policy</h2>
+  <p>
+    Any change will be published on this page with a new revision date.
+  </p>
+
+  <h2>11. Contact</h2>
   <p><a href="mailto:carlos.ferrer@gmail.com">carlos.ferrer@gmail.com</a></p>
 
-  <footer><a href="index.html">← Volver</a></footer>
+  <hr>
+
+  <h1 id="es">Política de privacidad</h1>
+  <p class="muted">Aplicación: <strong>Youtoker</strong> · Última actualización: 29 de noviembre de 2026</p>
+
+  <h2>1. A quién aplica</h2>
+  <p>
+    Esta política cubre <strong>Youtoker</strong>, una aplicación de escritorio que publica los
+    vídeos propios del usuario en TikTok mediante las APIs oficiales de TikTok. También cubre las
+    herramientas <em>Youber</em> para YouTube, publicadas en el mismo repositorio de código abierto.
+  </p>
+
+  <h2>2. Arquitectura: tus datos se quedan en tu ordenador</h2>
+  <p>
+    Youtoker se ejecuta <strong>íntegramente en el equipo del usuario</strong>. El autor
+    <strong>no tiene servidor</strong> ni recibe ningún dato de la aplicación: no hay telemetría,
+    ni analítica, ni informes de fallos, ni cuentas, ni almacenamiento en la nube.
+  </p>
+
+  <h2>3. Qué datos se tratan y para qué</h2>
+  <ul>
+    <li>
+      <strong>Tokens de autorización de TikTok</strong> (acceso, refresco y open ID), obtenidos con
+      el flujo OAuth oficial. Se usan solo para llamar a la API en nombre del usuario y renovar el
+      acceso sin volver a pedirlo.
+    </li>
+    <li>
+      <strong>Información básica del perfil</strong> (scope <code>user.info.basic</code>: open ID,
+      nombre visible, URL del avatar). Se muestra en local para confirmar qué cuenta está conectada.
+    </li>
+    <li>
+      <strong>Archivos de vídeo y sus metadatos</strong> (título, descripción, privacidad) que el
+      usuario elige explícitamente subir. Se envían solo a TikTok y solo al ejecutar la subida.
+    </li>
+    <li>
+      <strong>Identificadores de subida</strong> (publish ID, URL de subida, estado), guardados en
+      local para informar del resultado.
+    </li>
+    <li>
+      Para las herramientas de YouTube: <strong>tokens OAuth de Google</strong> con el scope
+      <code>youtube.upload</code>, tratados exactamente igual.
+    </li>
+  </ul>
+  <p>No se recogen otros datos personales ni datos de terceros.</p>
+
+  <h2>4. Dónde se guardan</h2>
+  <p>
+    Los tokens y registros de subida se guardan como ficheros JSON dentro del perfil del propio
+    usuario (por ejemplo <code>~/.youber/credentials/tiktok_token.json</code>). El usuario puede
+    consultarlos y borrarlos cuando quiera.
+  </p>
+
+  <h2>5. Compartición con terceros</h2>
+  <p>
+    No se comparte, vende ni cede ningún dato a terceros. El único tráfico saliente va a las APIs
+    oficiales de TikTok y Google, y solo para las acciones que el usuario ordena. No hay
+    publicidad, perfilado ni seguimiento.
+  </p>
+
+  <h2>6. Conservación</h2>
+  <p>
+    Los datos se conservan en local hasta que el usuario borre los ficheros o revoque el acceso.
+    El autor no guarda copia alguna porque no recibe datos.
+  </p>
+
+  <h2>7. Tus derechos y cómo borrar los datos</h2>
+  <ul>
+    <li>
+      <strong>Revocar el acceso a TikTok:</strong> app de TikTok → <em>Perfil → Configuración y
+      privacidad → Seguridad → Gestionar permisos de apps</em>, y eliminar Youtoker.
+    </li>
+    <li>
+      <strong>Revocar el acceso a Google</strong> (herramientas de YouTube):
+      <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.
+    </li>
+    <li><strong>Borrar los datos locales:</strong> eliminar los ficheros de <code>~/.youber/credentials/</code>.</li>
+    <li>
+      <strong>Solicitud de borrado:</strong> escribe a la dirección de contacto y se indicará o
+      eliminará cualquier configuración local asociada.
+    </li>
+  </ul>
+
+  <h2>8. Menores</h2>
+  <p>
+    Es una herramienta de desarrollo para personas adultas (18+) con cuenta de TikTok y derechos
+    sobre el contenido que publican. No está dirigida a menores.
+  </p>
+
+  <h2>9. Seguridad</h2>
+  <p>
+    Las credenciales se guardan en local con los permisos del sistema operativo. El usuario debe
+    mantener el equipo protegido y no compartir esos ficheros. Si un token se ve comprometido,
+    revoca el acceso como se indica arriba.
+  </p>
+
+  <h2>10. Cambios en esta política</h2>
+  <p>Cualquier cambio se publicará en esta página con una nueva fecha de revisión.</p>
+
+  <h2>11. Contacto</h2>
+  <p><a href="mailto:carlos.ferrer@gmail.com">carlos.ferrer@gmail.com</a></p>
+
+  <footer><a href="index.html">← Home / Inicio</a> · <a href="terms.html">Terms / Condiciones</a></footer>
 </body>
 </html>
