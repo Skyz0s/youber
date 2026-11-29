@@ -48,8 +48,9 @@ INBOX_INIT_URL = f"{API_BASE}/post/publish/inbox/video/init/"
 STATUS_URL = f"{API_BASE}/post/publish/status/fetch/"
 CANCEL_URL = f"{API_BASE}/post/publish/cancel/"
 
-#: Scopes necesarios: leer el perfil, subir y (opcionalmente) publicar.
-DEFAULT_SCOPES = "user.info.basic,video.upload,video.publish"
+#: Scopes necesarios: leer el perfil y subir a la bandeja (modo borrador).
+#: ``video.publish`` se anade aparte cuando la app tenga *Direct Post* aprobado.
+DEFAULT_SCOPES = "user.info.basic,video.upload"
 
 TOKEN_FILENAME = "tiktok_token.json"
 CLIENT_FILENAME = "tiktok_client.json"
