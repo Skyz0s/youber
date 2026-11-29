@@ -54,6 +54,7 @@ DEFAULT_SCOPES = "user.info.basic,video.upload"
 
 TOKEN_FILENAME = "tiktok_token.json"
 CLIENT_FILENAME = "tiktok_client.json"
+REDIRECT_FILENAME = "tiktok_redirect_uri.txt"
 ACCOUNT_ENV = "YOUBER_ACCOUNT"
 
 #: Restricciones de chunk documentadas por TikTok.
@@ -277,6 +278,8 @@ class TikTokAuth:
         target = redirect_uri or self.redirect_uri
         if not target:
             raise TikTokError("Falta redirect_uri (debe estar registrada en la app)")
+        #: Se recuerda para poder canjear el codigo sin repetir la flag.
+        self._store_redirect_uri(target)
         params = {
             "client_key": self.client_key,
             "scope": scopes,
@@ -294,12 +297,18 @@ class TikTokAuth:
             redirect_uri: La misma URI usada al pedir la autorización.
         """
         self._require_client()
+        redirect = redirect_uri or self.redirect_uri or self._stored_redirect_uri()
+        if not redirect:
+            raise TikTokError(
+                "Falta redirect_uri para canjear el codigo: usa --redirect-uri con la "
+                "misma URI que empleaste al autorizar"
+            )
         data = {
             "client_key": self.client_key,
             "client_secret": self.client_secret,
             "code": code,
             "grant_type": "authorization_code",
-            "redirect_uri": redirect_uri or self.redirect_uri or "",
+            "redirect_uri": redirect,
         }
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(TOKEN_URL, data=data)
@@ -309,6 +318,19 @@ class TikTokAuth:
         return tokens
 
     # -- Persistencia -------------------------------------------------------
+
+    def _store_redirect_uri(self, value: str) -> None:
+        """Guarda la redirect_uri usada para reutilizarla al canjear el codigo."""
+        self.credentials_dir.mkdir(parents=True, exist_ok=True)
+        (self.credentials_dir / REDIRECT_FILENAME).write_text(value, encoding="utf-8")
+
+    def _stored_redirect_uri(self) -> str | None:
+        """Devuelve la redirect_uri recordada de la ultima autorizacion, si hay."""
+        path = self.credentials_dir / REDIRECT_FILENAME
+        if not path.exists():
+            return None
+        value = path.read_text(encoding="utf-8").strip()
+        return value or None
 
     def has_token(self) -> bool:
         """Indica si hay tokens guardados."""

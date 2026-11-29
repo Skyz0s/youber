@@ -139,7 +139,19 @@ def run(args: argparse.Namespace) -> None:
         raise TikTokError("No hay token. Ejecuta primero: youber-tiktok auth")
 
     if args.command == "whoami":
-        info = asyncio.run(TikTokUploader(auth).query_creator_info())
+        try:
+            info = asyncio.run(TikTokUploader(auth).query_creator_info())
+        except TikTokError as exc:
+            console.print(
+                Panel(
+                    f"{exc}\n\nSi es 'scope_not_authorized', el token no incluye el "
+                    "scope de perfil (user.info.profile); la subida a la bandeja "
+                    "sigue funcionando con video.upload.",
+                    title="Aviso",
+                    border_style="yellow",
+                )
+            )
+            return
         _print_creator(info)
         return
 
