@@ -166,7 +166,9 @@ def test_authorization_url_contains_required_params(tmp_path):
     assert "response_type=code" in url
     assert "state=xyz" in url
     assert "redirect_uri=https%3A%2F%2Fexample.com%2Fcb" in url
-    assert "video.publish" in url
+    assert "user.info.basic" in url
+    assert "video.upload" in url
+    assert "video.publish" not in url
 
 
 def test_authorization_url_requires_redirect(tmp_path):
