@@ -120,6 +120,11 @@ def build_parser() -> argparse.ArgumentParser:
     status = sub.add_parser("status", help="Consulta el estado de una publicación")
     status.add_argument("publish_id", help="publish_id devuelto por upload")
 
+    cancel = sub.add_parser("cancel", help="Cancela una subida pendiente (libera el cupo)")
+    cancel.add_argument("publish_id", help="publish_id a cancelar")
+
+    sub.add_parser("pending", help="Lista las subidas anotadas en el ledger local")
+
     return parser
 
 
@@ -153,6 +158,35 @@ def run(args: argparse.Namespace) -> None:
             )
             return
         _print_creator(info)
+        return
+
+    if args.command == "pending":
+        rows = auth.pending_publishes()
+        if not rows:
+            console.print("[yellow]No hay subidas anotadas.[/yellow]")
+            return
+        table = Table(title="Subidas anotadas (mas reciente primero)")
+        table.add_column("publish_id")
+        table.add_column("fichero")
+        table.add_column("modo")
+        for row in rows:
+            table.add_row(
+                str(row.get("publish_id")),
+                str(row.get("file")),
+                "direct" if row.get("direct") else "inbox",
+            )
+        console.print(table)
+        return
+
+    if args.command == "cancel":
+        asyncio.run(auth.cancel_publish(args.publish_id))
+        console.print(
+            Panel(
+                f"Cancelada: {args.publish_id}\n\nEl cupo de la bandeja queda libre.",
+                title="TikTok",
+                border_style="green",
+            )
+        )
         return
 
     if args.command == "status":

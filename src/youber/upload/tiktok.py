@@ -55,6 +55,7 @@ DEFAULT_SCOPES = "user.info.basic,video.upload"
 TOKEN_FILENAME = "tiktok_token.json"
 CLIENT_FILENAME = "tiktok_client.json"
 REDIRECT_FILENAME = "tiktok_redirect_uri.txt"
+PUBLISHES_FILENAME = "tiktok_publishes.jsonl"
 ACCOUNT_ENV = "YOUBER_ACCOUNT"
 
 #: Restricciones de chunk documentadas por TikTok.
@@ -342,6 +343,52 @@ class TikTokAuth:
         value = path.read_text(encoding="utf-8").strip()
         return value or None
 
+    def _record_publish(self, publish_id: str, video_path: str | Path, direct: bool) -> None:
+        """Anota el publish_id en un ledger local.
+
+        TikTok no ofrece un endpoint para listar publicaciones pendientes: si se
+        pierde el id solo queda esperar a que caduque, y mientras tanto responde
+        ``spam_risk_too_many_pending_share``. El ledger evita ese callejon.
+        """
+        self.credentials_dir.mkdir(parents=True, exist_ok=True)
+        entry = {
+            "publish_id": publish_id,
+            "file": str(Path(video_path).name),
+            "direct": direct,
+            "created_at": time.time(),
+        }
+        with (self.credentials_dir / PUBLISHES_FILENAME).open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+    def pending_publishes(self) -> list[dict[str, Any]]:
+        """Lista las publicaciones anotadas en el ledger, de la mas nueva a la mas vieja."""
+        path = self.credentials_dir / PUBLISHES_FILENAME
+        if not path.exists():
+            return []
+        entries: list[dict[str, Any]] = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                entries.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+        return list(reversed(entries))
+
+    async def cancel_publish(self, publish_id: str) -> dict[str, Any]:
+        """Cancela una publicacion pendiente (libera el cupo de la bandeja)."""
+        token = await self.get_access_token()
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json; charset=UTF-8",
+        }
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.post(
+                CANCEL_URL, headers=headers, json={"publish_id": publish_id}
+            )
+            return _data_or_error(response)
+
     def has_token(self) -> bool:
         """Indica si hay tokens guardados."""
         return self.token_file.exists()
@@ -606,6 +653,7 @@ class TikTokUploader:
         else:
             init = await self.init_inbox_upload(video_path, chunk_size)
         uploaded = await self.upload_file(init["upload_url"], video_path, chunk_size)
+        self.auth._record_publish(init["publish_id"], video_path, direct)
         result: dict = {
             "publish_id": init["publish_id"],
             "upload_url": init["upload_url"],
