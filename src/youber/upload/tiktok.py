@@ -162,9 +162,19 @@ def plan_chunks(size: int, chunk_size: int | None = None) -> tuple[int, int, lis
     desired = max(desired, MIN_CHUNK_SIZE, minimum_for_count)
     desired = min(desired, MAX_CHUNK_SIZE, size)
 
-    total = max(1, size // desired)
+    # ceil, no floor: con floor el plan no cubria todos los bytes del fichero
+    # (11,6 MB -> un chunk de 10 MB, y TikTok respondia "chunk size is invalid").
+    total = max(1, math.ceil(size / desired))
     if total > MAX_CHUNKS:
         raise ValueError(f"Demasiados chunks ({total} > {MAX_CHUNKS}); sube chunk_size")
+
+    # Si el resto se queda por debajo del minimo, el ultimo chunk lo absorbe
+    # junto al anterior (TikTok admite el ultimo hasta 128 MB).
+    while total > 1 and size - desired * (total - 1) < MIN_CHUNK_SIZE:
+        total -= 1
+
+    if total == 1:
+        return size, 1, [(0, size - 1)]
 
     ranges: list[tuple[int, int]] = []
     first = 0

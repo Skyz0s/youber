@@ -432,3 +432,28 @@ def test_cli_extract_code_from_url_and_raw():
 def test_cli_extract_code_error_url():
     with pytest.raises(ValueError, match="error"):
         extract_code("https://example.com/cb?error=access_denied")
+
+
+def test_plan_chunks_cubre_todos_los_bytes():
+    """Regresion: con division entera el plan no cubria el fichero completo."""
+    from youber.upload.tiktok import plan_chunks
+
+    size = 11_644_481  # 11,1 MB: antes devolvia 1 chunk de 10 MB
+    chunk, total, ranges = plan_chunks(size)
+    assert chunk * total >= size
+    assert ranges[0][0] == 0
+    assert ranges[-1][1] == size - 1
+    assert sum(last - first + 1 for first, last in ranges) == size
+
+
+def test_plan_chunks_fichero_grande_reparte_parejo():
+    from youber.upload.tiktok import MAX_CHUNK_SIZE, MIN_CHUNK_SIZE, plan_chunks
+
+    size = 461_356_838  # ~440 MB
+    chunk, total, ranges = plan_chunks(size)
+    assert MIN_CHUNK_SIZE <= chunk <= MAX_CHUNK_SIZE
+    assert len(ranges) == total
+    assert ranges[-1][1] == size - 1
+    assert sum(last - first + 1 for first, last in ranges) == size
+    for first, last in ranges[:-1]:
+        assert MIN_CHUNK_SIZE <= last - first + 1 <= MAX_CHUNK_SIZE
